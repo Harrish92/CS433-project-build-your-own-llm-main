@@ -1,0 +1,7 @@
+{
+  "pretrain": {
+    "codeparrot":  {"registry": "codeparrot", "num_shards": 10, "notes": "raw code: control arm"},
+    "code_max20k": {"registry": "codeparrot", "num_shards": 10, "filter": "my_filters:code_max_20k", "notes": "drop files > 20K chars"},
+    "code_max20k_dedup": {"registry": "codeparrot", "num_shards": 10, "filter": "my_filters:code_max_20k_dedup", "notes": "drop files > 20K chars, then MinHash near-duplicates"}
+  }
+}
