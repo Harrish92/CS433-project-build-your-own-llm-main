@@ -1,0 +1,90 @@
+== /scratch/raveendr/nanochat/raw/HuggingFaceFW--fineweb/sample-10BT/train/00000.parquet
+size 2.15 GB | rows 1,048,581 | columns ['text', 'id', 'dump', 'url', 'date', 'file_path', 'language', 'language_score', 'token_count']
+
+== size
+tokens 0.73B (x15 shards ~10.9B) | chars/token 4.41
+tokens per doc pct 10/25/50/75/90/99: [ 126  206  404  771 1355 4888]
+docs > 1024 tokens: 16% | trained/counted (crop at 1024): 71%
+  max tokens    500: docs  58.5% | counted  21.2% | trained  29.8%
+  max tokens   2000: docs  95.0% | counted  69.5% | trained  89.7%
+  max tokens   5000: docs  99.0% | counted  86.3% | trained  98.0%
+  max tokens   none: docs 100.0% | counted 100.0% | trained 100.0%
+
+== language_score (fastText English)
+pct 1/10/25/50/75: [0.709 0.856 0.911 0.945 0.965]
+  >= 0.8: docs  95.5% | tokens  97.2%
+  >= 0.85: docs  90.9% | tokens  94.2%
+  >= 0.9: docs  79.7% | tokens  85.9%
+  >= 0.95: docs  44.5% | tokens  52.3%
+crawl dumps: 8 | top: [('CC-MAIN-2022-21', 181154), ('CC-MAIN-2017-34', 162879), ('CC-MAIN-2019-35', 135159)]
+
+== domains: 592,814 distinct | top 20 = 1.0% of docs
+top 20: ['en.wikipedia.org', 'www.theguardian.com', 'bleacherreport.com', 'www.prweb.com', 'www.fanfiction.net', 'www.businessinsider.com', 'www.washingtonpost.com', 'www.huffingtonpost.com', 'www.nytimes.com', 'www.csmonitor.com', 'www.upi.com', 'www.foxnews.com', 'www.marketwatch.com', 'articles.chicagotribune.com', 'www.thestreet.com', 'www.nj.com', 'www.tampabay.com', 'www.bloomberg.com', 'www.cnet.com', 'www.dailymail.co.uk']
+top TLDs: [('com', 731315), ('org', 87769), ('uk', 51149), ('net', 31790), ('edu', 21455), ('au', 20476), ('ca', 12384), ('gov', 7030), ('info', 6294), ('us', 5071)]
+
+== quality signals: pct 50/90/99
+  mean_word       [4.933 5.614 6.359]
+  alpha_words     [0.98  0.999 1.   ]
+  bullet_lines    [0.    0.333 0.786]
+  ellipsis_lines  [0.   0.   0.25]
+  short_lines     [0.    0.206 0.5  ]
+  dup_lines       [0.    0.    0.029]
+  boiler          [0.    0.    2.381]
+
+== relevance
+  math words per 1K chars: pct 50/90/99 [0.   0.78 2.95] | docs >= 2/1K: 2.3%
+  docs with worked arithmetic 'a op b = c': 0.1%
+  docs with code markers: 5.8%
+
+== near-duplicates (MinHash, 5-gram Jaccard ~>= 0.8) in the first 200,000 docs: 0.0%
+  domains with most near-dups: [('www.athletic.net', 2), ('www.quiltdad.com', 1), ('www.amm.com', 1), ('www.fashionbeans.com', 1), ('floridasexstinglawyer.com', 1), ('scitation.aip.org', 1), ('www.childrenshospitalschool.leicester.sch.uk', 1), ('www.anagrammer.com', 1)]
+
+== samples: random
+--- http://www.fiberondecking.com/blog/2012/theres-an-affirmation-for-that/ | lang 0.94 | 297 tok
+Here at the Fiberon offices we have been brainstorming about what would go into an iPad application created for our products. / When I jog I use the Nike Plus GPS app on my iPhone. It tells me how far, and how fast, and where I went. This morning, at the end of my run, NBA Champion Dirk Nowitzki came on through my ear buds and said, “Good run. I’m impressed.” / It got me thinking about what affirmations might work for a Fiberon Decking app for contractors and/or homeowners. / Can you imagine…? / From a 
+--- http://csn.cancer.org/node/257756 | lang 0.98 | 177 tok
+Apr 17, 2013 - 8:10 am / My wife had a successful removal of her cancerous tonsil with good negative margins and a clear follow-up Pet/CT Scan recently. / She still cannot eat normally however due to a ridge of excess ("redundant tissue") that is on the inside of her mouth interferring with her bite (if she tries to chew she chews on the tissue). She had her upper wisdom tooth removed as an initial effort to correct problem but it did not work. The bottom wisdom tooth has been discussed for removal 
+--- http://www.designersandbooks.com/blog/starburst-todd-oldham-s-book-list-interview-wendy-goodman | lang 0.96 | 5265 tok
+Interior, product, graphic, and fashion designer Todd Oldham: Todd Oldham Studio, Inc. (New York) / Design editor and writer Wendy Goodman: New York magazine (New York) / Indefatigable designer, writer, and reader Todd Oldham talks to design editor Wendy Goodman of New York magazine in an interview for Designers & Books—about what (and how) he reads and writes. Authors Dorothy Parker and Amy and David Sedaris, artists Cindy Sherman and Tim Hawkinson, film director Sidney Lumet, and designers Roberto
+--- http://www.wweek.com/portland/article-20428-white_owl_social_club_hoo_goes_there.html | lang 0.92 | 207 tok
+Are you fit for membership to the White Owl Social Club (1305 SE 8th Ave., 236-9672, facebook.com/WhiteOwlSocialClub)? According to Club propaganda, a $25 fee and pledging your soul to “Ye Olde Serpent of the Bottomless Pit” gets you a membership card and a few drink tokens. No membership is required to stop in for a drink, but a taste for Metallica and local liquor helps. Essentially a large-scale spinoff of the studded and shredded Sizzle Pie late-night pizzeria, the White Owl occupies a large
+
+== samples: lowest language_score
+--- https://girimonti.circolocalabrese.org/research/p1125.htm | lang 0.65 | 676 tok
+If you are aware of any other information for this person, please let me know. / As there are thousands of people in these records, please be sure to include the ID number shown immediately below the person's name (in the format #xxxx) so I will know who you are referring to. / Please note: Some information is suppressed from display for people who are known to be living. / |Father||Salvatore Maria Girimonte b. 25 Apr 1862| / |Mother||Maria Luisa Tallerico b. c 1866| / |Relationships||3rd cousin 4 times r
+--- http://stackoverflow.com/questions/20058581/aspbutton-and-asplinkbutton-and-aspbutton-submitting-on- | lang 0.65 | 220 tok
+In Internet Explorer if I hit enter in the TextBox P it submits the Form using the onclick event of LoginButton. / This is what I want to happen. / In Google Chrome if I hit enter it submits the form with the onclick of Button1. / This is not what I want to happen. / Button1 is actually not visible on the form under normal circumstances. It is made visible under certain circumstances to do a different task then login. / How can I force this, browser independently, to always use LoginButton onclick when so
+--- http://www.drake-anamoose.k12.nd.us/ | lang 0.65 | 243 tok
+Every Child, Every Chance, Every Day / 411 North Main Street / PO Box 256 / Drake, ND 58736 / The Anamoose/Drake School Districts do not discriminate on the basis of race, color, national origin, sex, disability or age in its programs or activities. The following person has been designated to handle inquiries regarding the nondiscrimination policies. Supt. Steven Heim, 706 3rd Street West, Anamoose ND 58710/411 North Main, Drake, ND 55736. (701)465-3258 or (701) 465-3732 or firstname.lastname@example.or
+--- https://stampede4kids.com/richter-boys-boot-7622-221-2701 | lang 0.65 | 126 tok
+Big January SaleBACK TO SCHOOLSUMMER'S HERE AT LAST!CHRISTMAS SALEBLACK FRIDAYIts Beginning To Look A Lot Like Christmas47 Sleeps To Go...And CountingTheres a chill in the air!Autumn Upon UsCHRISTMAS SALE! / Please select your shipping address or add another one. / Richter Boys boot. Chestnut brown nubuck with brown leather trim. Lace up front. Fully waterproof. / Sizes Available: 33-40 / There are no reviews yet. / Type or copy & paste the code you see on the left side.
+
+== samples: highest boilerplate
+--- http://eileen.thejaida.com/index.php | lang 0.78 | 88 tok
+Sharing is Caring, Do It!Share this post with your friends, repin our pinterest post! Thank you. / Sugar Cookies From Scratch, Sugar Cookie Recipe Easy, Easy Sugar Cookies, Yummy Cookies, Cookie Desserts, Cookie Recipes, Dessert Recipes, Tea Cakes, Delicious Desserts / Yummy Chewy Easy Sugar Cookie Recipe! Sugar cookies from scratch - the best sugar cookie recipe!
+--- https://www.cheapcookiecutters.com/products/alpha-omicron-pi-cookie-cutter | lang 0.92 | 114 tok
+Alpha Omicron Pi Cookie Cutter / Alpha Omicron Pi cookie cutter by Cheap Cookie Cutters. Looking for an Alphi Omicron Pi cookie cutter, or A O Pi cookie cutters? These cookie cutters are 3" to 3 ½" tall and made of tinplated steel. Cleaning instructions: hand wash, towel dry. Order yours today. Set includes 3 cookie cutters: Alpha cookie cutter, Omicron cookie cutter, Pi cookie cutter / Yes, we also ship internationally including Canada, UK, Australia, and all other countries.
+--- http://orderingchaos.com/wordpress/?page_id=73 | lang 0.99 | 175 tok
+Mom left a plate of cookies out for everyone to eat. Claire was the first one home. She took 1/5 of the cookies on the plate plus 1/5 of a cookie. Jane came next and took 1/4 of the cookies that were left plus 1/4 of a cookie. Then came Noah, who ate 1/3 of the cookies that were left plus 1/3 of a cookie. Nelly got home last and took 1/2 of the cookies on the plate plus 1/2 of a cookie. Finally, Dad came in the room and took the last cookie. Everyone took a whole number of cookies; no one broke 
+--- http://lookbook.nu/architectureapparel | lang 0.78 | 146 tok
+The #1 source for fashion inspiration from real people around the world. / + FAN Michael Spriggs to stay updated with her latest looks! learn more or sign up now » / Sign in with Facebook / sign up with email > / LOOKBOOK: The SeriesWatch Now > / 21 year old Clothing Label Director from Manchester / Jan 23, 2013 / © 2008-2013 LOOKBOOK.nu. All rights reserved. / Create an account or login below: / Login with Facebook: / Or login with email: / I forgot my password. / Already a member? Click here to login. / Sign up with Fa
+
+== samples: most math words
+--- https://www.shopthecloset.com/products/sweet-and-chic-dress | lang 0.78 | 131 tok
+10% OFF FIRST ORDER WHEN YOU SIGN UP TODAY! / Tie Dye is a huge trend right now and so is this fit! We love the tiered mini skirt on this dress and ruffled flutter sleeves. Give us all the pink!... / Notify me when this product is available: / XS, S, M, L / Your cart is empty. / Return To Shop / Taxes, shipping and discounts codes calculated at checkout / I agree with the terms and conditions. / Coupon code will work on checkout page
+--- http://www.celebrityborn.com/biography/eleanor-tomlinson/6676 | lang 0.82 | 202 tok
+|BIRTHDAY||19 May, 1992| / |AGE (2017)||25 Years Old| / |HEIGHT||in centimeters- 171 cm / in meters- 1.71 m / in Feet Inches- 5’ 7” / |WEIGHT||in Kilograms- 54 kg / in Pounds- 119.05 lbs / Eleanor Tomlinson was born on 19-05-1992 in the state of London, United Kingdom. She is an English Film Actress, Television Actress & Model. / At the beginning of this month, Eleanor Tomlinson stole the spotlight at the TV Baftas. She made heads turn and left everyone wondering who this stunning star is. Tomlinson was raised 
+--- https://www.collegeart.org/news/2009/06/30/house-approves-nea-and-neh-budgets-2/ | lang 0.94 | 305 tok
+posted by Christopher Howard — Jun 30, 2009 / On June 26, 2009, the US House of Representatives voted to approve HR 2996, a Department of the Interior, Environment, and Related Agencies bill that included significant increases for the budgets of the National Endowment for the Arts (NEA) and the National Endowment for the Humanities (NEH). / Both federal agencies should receive $170 million each for fiscal year 2010, a 9.7 percent increase from their current $155 million allotment. The vote was 254 t
+--- http://www.sheknows.com/recipes/quinoa-paella-with-shrimp | lang 0.76 | 346 tok
+- Prep: – / - Cook Time: 20 min / - Total: 20 min / - Serving: 4 People / Quinoa is a high protein and nutrient rich grain and it adds a new twist to a familiar Spanish dish. / - 1/3 cup finely chopped onion / - 1 clove garlic, pressed / - 1/4 teaspoon pepper flakes / - 1 tablespoon Smart Balance cooking oil / - 1/2 teaspoon smoked paprika / - 2 cups reduced-sodium chicken broth / - 1 tablespoon tomato paste / - 1 cup dry quinoa / - 12-ounces frozen, peeled, and deveined shrimp, thawed / - 1 cup frozen green peas / - 1/4 cup
+
+== samples: near-duplicates
+--- http://www.crash.net/wrc/reportcomment/632796/176069/latvala-rolls-out-of-rallye-monte-carlo.html | lang 0.94 | 162 tok
+You are about to report the comment below to the Crash.Net moderators as being abusive. / An abusive comment may contain profanity, personal attacks or commercial SPAM. / Please do not report this comment as being abusive if you simply disagree with the / comment posted. If this is the case then you can click on the "disagree" icon () in the upper right / of the comment's post to show your dissatisfaction. / Crash.Net moderators will view all reported comments and will act as they deem necessary. / This may
+--- https://oldschoolteach.wordpress.com/tag/beginning-of-the-year-activities/ | lang 0.96 | 174 tok
+It’s that time. / I’m sad summer is over, but, I am excited at the start of a new year!:) / Besides some of the typical activities I use every year, (e.g”Getting to Know You” Bingo), here are some new activities I will be using. / Two of the ideas I got from Matt Bergman’s blog, “Learn, Lead, Grow.” He created a Google Slides of class expectations and had the class work in groups to complete them. Can you say “student ownership?” I added some of my own expectations that I want them to work on. When th
+--- https://www.childrenshospitalschool.leicester.sch.uk/about-us/admissions-and-referral-process/ | lang 0.96 | 919 tok
+The Children’s Hospital School provides education to children and young people who are either hospital inpatients, pupils unable to return to a mainstream or special school within 15 school days of a hospital admission or pupils who are not able to attend their school because of their medical needs. A placement at The Children’s Hospital School is normally temporary, time limited, and with an anticipated return to mainstream, specialist or post-16 provision. / Due to the mixed and complex needs of
+--- http://floridasexstinglawyer.com/?tag=lost-their-jobs-and-had-their-reputations-destroyed-forever | lang 0.95 | 498 tok
+September 15 2016 / Just as I predicted, the State (Bill Eddins ,State Attorney for Escambia, Okaloosa, Santa Rosa and Walton County in Florida) announced the arrest of 22 men in the latest Okaloosa sex Sting operation. / This one was captioned Operation Undertow and targeted men in the Pensacola area. / It is more of the same tactics where the police post ads on Craigslist looking for unsuspecting men they can bait and switch and talk into meeting with fictional children. They again used the classic 
