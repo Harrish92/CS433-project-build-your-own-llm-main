@@ -1,0 +1,61 @@
+#!/bin/bash
+# SFT experiments on Kuma: fine-tune the same pretrained model on different SFT mixtures, then evaluate each one.
+# All runs share one job (one wait in the queue); a run takes a few minutes. Needs the sources of configs/data/sft.json.
+#
+#   sbatch jobs/kuma_sft.sh                      # all runs, from the abl_raw checkpoint
+#   sbatch jobs/kuma_sft.sh base tinygsm         # a subset
+#   BASE=abl_both sbatch jobs/kuma_sft.sh        # from another pretrained model
+# The log ends with a table of all runs.
+# The pretrained checkpoint is only read: outputs go to sft:<BASE>_sft_<run> and results/<BASE>_sft_<run>.json.
+#SBATCH --job-name=kuma-sft
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=03:00:00
+#SBATCH --output=logs/%x-%j.out
+#SBATCH --account=cs-433
+#SBATCH --partition=l40s
+
+set -uo pipefail          # no -e: a failed run must not stop the next ones
+cd "${SLURM_SUBMIT_DIR:-.}" || exit 1
+BASE="${BASE:-abl_raw}"
+export NANOCHAT_BASE_DIR="${NANOCHAT_BASE_DIR:-/scratch/$USER/nanochat}"
+export OMP_NUM_THREADS=1
+mkdir -p logs results
+source .venv/bin/activate || exit 1
+
+declare -A MIX=(
+    [base]="gsm8k:4,mbpp:8,tinygsm:1,smoltalk:1"                           # control: the baseline's SFT, repeated
+    [nochat]="gsm8k:4,mbpp:8,tinygsm:1"                                    # without general chat
+    [tinygsm]="gsm8k:4,mbpp:8,tinygsm_200k:1,smoltalk:1"                   # more Python math
+    [meta]="gsm8k:4,mbpp:8,tinygsm:1,smoltalk:1,metamathqa_100k:0.5"       # more word problems
+    [magic]="gsm8k:4,mbpp:8,tinygsm:1,smoltalk:1,magicoder_short:1"        # more Python problems
+)
+[ $# -gt 0 ] || set -- base nochat tinygsm meta magic
+for run in "$@"; do
+    [ -n "${MIX[$run]:-}" ] || { echo "unknown run '$run' (have: ${!MIX[*]})"; exit 1; }
+done
+for run in "$@"; do
+    tag="${BASE}_sft_${run}"
+    echo "=== $tag: ${MIX[$run]} | $(date)"
+    rm -f "results/$tag.json"
+    python -m scripts.chat_sft --model-tag="$BASE" --output-tag="$tag" --mixture="${MIX[$run]}" \
+        --device-batch-size=32 --val-every=-1 \
+    && python -m scripts.evaluate --model "sft:$tag" --output "results/$tag.json" --save-outputs "results/${tag}_outputs.jsonl" \
+    || echo "=== $tag FAILED"
+done
+
+python - "$BASE" "$@" <<'PY'
+import json, os, sys
+base, runs = sys.argv[1], sys.argv[2:]
+subsets = ["math/arithmetic", "math/gsm8k_easy", "code/python_math", "code/mbpp_easy"]
+print(f"\n{'run':<22s}" + "".join(f"{s.split('/')[1]:>13s}" for s in subsets) + f"{'score':>9s}")
+for tag in [base] + [f"{base}_sft_{r}" for r in runs]:
+    path = f"results/{tag}.json"
+    if not os.path.exists(path):
+        print(f"{tag:<22s}  no result"); continue
+    s = json.load(open(path))["summary"]
+    print(f"{tag:<22s}" + "".join(f"{100 * s['subsets'][k]['accuracy']:13.1f}" for k in subsets) + f"{100 * s['final_score']:9.2f}")
+PY

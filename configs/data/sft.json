@@ -1,0 +1,8 @@
+{
+  "comment": "Extra SFT sources for the SFT experiments (jobs/kuma_sft.sh). The baseline's four sources are in ours.json.",
+  "sft": {
+    "tinygsm_200k":    {"registry": "tinygsm", "max_docs": 200000, "notes": "~10x the baseline's TinyGSM, for python_math"},
+    "metamathqa_100k": {"registry": "metamathqa", "max_docs": 100000, "notes": "more word problems, for gsm8k_easy"},
+    "magicoder_short": {"registry": "magicoder", "filter": "my_filters_sft:short_python_function", "notes": "short function-only answers, for mbpp_easy"}
+  }
+}
