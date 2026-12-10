@@ -32,6 +32,12 @@ declare -A MIX=(
     [tinygsm]="gsm8k:4,mbpp:8,tinygsm_200k:1,smoltalk:1"                   # more Python math
     [meta]="gsm8k:4,mbpp:8,tinygsm:1,smoltalk:1,metamathqa_100k:0.5"       # more word problems
     [magic]="gsm8k:4,mbpp:8,tinygsm:1,smoltalk:1,magicoder_short:1"        # more Python problems
+    # round 2: more TinyGSM was the clear winner of round 1
+    [long]="gsm8k:8,mbpp:16,tinygsm:2,smoltalk:2"                          # control: about as many steps as [tinygsm], baseline data
+    [tiny_nochat]="gsm8k:4,mbpp:8,tinygsm_200k:1"                          # [tinygsm] without general chat
+    [tiny_meta]="gsm8k:4,mbpp:8,tinygsm_200k:1,smoltalk:1,metamathqa_100k:0.5"
+    [tiny_meta_nochat]="gsm8k:4,mbpp:8,tinygsm_200k:1,metamathqa_100k:0.5"
+    [tiny_x2]="gsm8k:4,mbpp:8,tinygsm_200k:2,smoltalk:1"                   # even more TinyGSM
 )
 [ $# -gt 0 ] || set -- base nochat tinygsm meta magic
 for run in "$@"; do
@@ -51,11 +57,11 @@ python - "$BASE" "$@" <<'PY'
 import json, os, sys
 base, runs = sys.argv[1], sys.argv[2:]
 subsets = ["math/arithmetic", "math/gsm8k_easy", "code/python_math", "code/mbpp_easy"]
-print(f"\n{'run':<22s}" + "".join(f"{s.split('/')[1]:>13s}" for s in subsets) + f"{'score':>9s}")
+print(f"\n{'run':<30s}" + "".join(f"{s.split('/')[1]:>13s}" for s in subsets) + f"{'score':>9s}")
 for tag in [base] + [f"{base}_sft_{r}" for r in runs]:
     path = f"results/{tag}.json"
     if not os.path.exists(path):
-        print(f"{tag:<22s}  no result"); continue
+        print(f"{tag:<30s}  no result"); continue
     s = json.load(open(path))["summary"]
-    print(f"{tag:<22s}" + "".join(f"{100 * s['subsets'][k]['accuracy']:13.1f}" for k in subsets) + f"{100 * s['final_score']:9.2f}")
+    print(f"{tag:<30s}" + "".join(f"{100 * s['subsets'][k]['accuracy']:13.1f}" for k in subsets) + f"{100 * s['final_score']:9.2f}")
 PY
