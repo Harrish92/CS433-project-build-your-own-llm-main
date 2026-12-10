@@ -15,8 +15,8 @@ MATH="${MATH:-finemath_grade_school}"
 CODE="${CODE:-code_max20k_dedup}"
 export DEPTH="${DEPTH:-8}"
 case "$DEPTH" in            # 12 tokens per scaling parameter, as the baseline
-    8)  export NUM_ITERATIONS=1920; TIME=02:00:00 ;;   # x 256 x 1024 tokens (auto batch size)
-    12) export NUM_ITERATIONS=2520; TIME=04:00:00 ;;   # x 512 x 1024 tokens
+    8)  export NUM_ITERATIONS=1920; TIME=04:00:00 ;;   # x 256 x 1024 tokens (auto batch size)
+    12) export NUM_ITERATIONS=2520; TIME=08:00:00 ;;   # x 512 x 1024 tokens
     *)  echo "DEPTH must be 8 or 12"; exit 1 ;;
 esac
 

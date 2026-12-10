@@ -4,7 +4,7 @@
 # The data and the tokenizer must already be built (jobs/jed_data.sh) in the same $NANOCHAT_BASE_DIR.
 #
 #   sbatch --export=ALL,TAG=abl_raw,MIXTURE=configs/mixtures/abl_raw.json jobs/kuma_train.sh
-#   sbatch --gres=gpu:4 --export=ALL,TAG=...,MIXTURE=... jobs/kuma_train.sh     # more GPUs: same FLOPs, faster
+#   sbatch --gres=gpu:4 --cpus-per-task=32 --mem=128G --export=ALL,TAG=...,MIXTURE=... jobs/kuma_train.sh     # more GPUs: same FLOPs, faster
 #
 # Variables (pass with --export):
 #   TAG            run name: checkpoints base/sft:<TAG>, results in results/<TAG>.json       (required)
@@ -18,13 +18,12 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gres=gpu:1
-#SBATCH --cpus-per-task=16
-#SBATCH --mem=128G
-#SBATCH --time=04:00:00
+#SBATCH --cpus-per-task=8          # l40s: up to 8 cores per GPU
+#SBATCH --mem=32G                  # training streams the data from disk; Kuma limits the memory per core
+#SBATCH --time=08:00:00
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --account=cs-433
-#SBATCH --partition=h100          # check with `sinfo -s` on Kuma; use the GPU partition your account may use
-##SBATCH --qos=<qos>              # if `sacctmgr show assoc user=$USER` lists a QOS for cs-433 on kuma
+#SBATCH --partition=l40s           # the h100 partition denies our QOS (academic)
 
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-.}"

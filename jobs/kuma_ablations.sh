@@ -2,7 +2,7 @@
 # Submit the pretraining-data ablations on Kuma: same model (d12), compute (2520 steps) and SFT; only the data changes.
 #   bash jobs/kuma_ablations.sh                # all four
 #   bash jobs/kuma_ablations.sh raw code       # a subset
-# Extra sbatch options, e.g. more GPUs per run:  SBATCH_OPTS="--gres=gpu:4" bash jobs/kuma_ablations.sh
+# Extra sbatch options, e.g. more GPUs per run:  SBATCH_OPTS="--gres=gpu:4 --cpus-per-task=32 --mem=128G" bash jobs/kuma_ablations.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p logs
