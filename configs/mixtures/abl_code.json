@@ -1,0 +1,4 @@
+{
+  "comment": "Ablation: code filtered (files <= 20K chars + MinHash near-dedup); web and math raw. Weights differ from abl_raw so that the share of tokens actually trained on (after the 1024-token crop) matches it.",
+  "sources": {"fineweb": 0.35, "finemath": 0.48, "code_max20k_dedup": 0.17}
+}

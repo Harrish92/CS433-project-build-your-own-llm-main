@@ -1,0 +1,4 @@
+{
+  "comment": "Ablation control: raw web, raw math, raw code (configs/data/ours.json).",
+  "sources": {"fineweb": 0.30, "finemath": 0.45, "codeparrot": 0.25}
+}

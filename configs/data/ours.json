@@ -4,7 +4,13 @@
     "codeparrot": {"registry": "codeparrot", "num_shards": 10, "notes": "raw code: control arm"},
     "code_max20k": {"registry": "codeparrot", "num_shards": 10, "filter": "my_filters:code_max_20k", "notes": "drop files > 20K chars"},
     "code_max20k_dedup": {"registry": "codeparrot", "num_shards": 10, "filter": "my_filters:code_max_20k_dedup", "notes": "drop files > 20K chars, then MinHash near-duplicates"},
-    "finemath": {"registry": "finemath", "num_shards": 4, "notes": "raw math: control arm"},
-    "finemath_grade_school": {"registry": "finemath", "num_shards": 4, "filter": "my_filters:math_grade_school", "notes": "grade-school level score > 0 (elementary words, worked arithmetic vs advanced words, LaTeX)"}
+    "finemath": {"registry": "finemath", "num_shards": 8, "notes": "raw math: control arm"},
+    "finemath_grade_school": {"registry": "finemath", "num_shards": 16, "filter": "my_filters:math_grade_school", "notes": "grade-school level score > 0 (elementary words, worked arithmetic vs advanced words, LaTeX)"}
+  },
+  "sft": {
+    "gsm8k":    {"registry": "gsm8k", "notes": "as in configs/data/baseline.json: fixed SFT for the pretraining ablations"},
+    "mbpp":     {"registry": "mbpp", "notes": "as in configs/data/baseline.json"},
+    "tinygsm":  {"registry": "tinygsm", "max_docs": 21000, "notes": "as in configs/data/baseline.json"},
+    "smoltalk": {"registry": "smoltalk", "max_docs": 46000, "notes": "as in configs/data/baseline.json"}
   }
 }

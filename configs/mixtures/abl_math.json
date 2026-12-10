@@ -1,0 +1,4 @@
+{
+  "comment": "Ablation: math filtered (grade-school level score > 0); web and code raw.",
+  "sources": {"fineweb": 0.30, "finemath_grade_school": 0.45, "codeparrot": 0.25}
+}
