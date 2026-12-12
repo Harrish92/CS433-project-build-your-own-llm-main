@@ -21,11 +21,11 @@ DEPTH="${DEPTH:-12}"
 # 1 step = 512 x 1024 tokens = 0.0135% of the budget B: 7394 steps fit in B, SFT included
 NUM_ITERATIONS="${NUM_ITERATIONS:-7000}"
 MIXTURE="${MIXTURE:-fineweb:0.20,finemath_grade_school_xl:0.60,code_max20k_dedup:0.20}"
-SFT_MIXTURE="${SFT_MIXTURE:-gsm8k:4,mbpp:8,tinygsm_200k:1,smoltalk:1}"
+SFT_MIXTURE="${SFT_MIXTURE:-gsm8k:4,mbpp:8,tinygsm_200k:1,metamathqa_100k:0.5}"
 # the sources used above, by data config
 PRETRAIN_SOURCES="fineweb,finemath_grade_school_xl,code_max20k_dedup"      # configs/data/ours.json
-SFT_SOURCES="gsm8k,mbpp,smoltalk"                                          # configs/data/ours.json
-SFT_EXTRA_SOURCES="tinygsm_200k"                                           # configs/data/sft.json
+SFT_SOURCES="gsm8k,mbpp"                                                   # configs/data/ours.json
+SFT_EXTRA_SOURCES="tinygsm_200k,metamathqa_100k"                           # configs/data/sft.json
 
 # -----------------------------------------------------------------------------
 export OMP_NUM_THREADS=1
@@ -79,7 +79,8 @@ fi
 echo "pretraining done: $(date)"
 
 # -----------------------------------------------------------------------------
-# SFT (C_SFT): the baseline's, with ~10x more TinyGSM (word problems solved by a Python function)
+# SFT (C_SFT): the baseline's, with ~10x more TinyGSM (word problems solved by a Python function),
+# 50k MetaMathQA word problems, and without the general chat data (smoltalk)
 $LAUNCH scripts.chat_sft $SEP --model-tag="$TAG" --mixture="$SFT_MIXTURE" \
     --device-batch-size=32 --val-every=-1
 echo "SFT done: $(date)"
