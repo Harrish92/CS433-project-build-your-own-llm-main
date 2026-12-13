@@ -81,6 +81,10 @@ echo "pretraining done: $(date)"
 # -----------------------------------------------------------------------------
 # SFT (C_SFT): the baseline's, with ~10x more TinyGSM (word problems solved by a Python function),
 # 50k MetaMathQA word problems, and without the general chat data (smoltalk)
+# Evaluation and packaging load the HIGHEST step in the SFT folder, so an older SFT run of this TAG with more steps
+# would be picked instead of this one: move any earlier SFT checkpoints of this TAG aside first.
+SFT_DIR="$NANOCHAT_BASE_DIR/chatsft_checkpoints/$TAG"
+if [ -d "$SFT_DIR" ]; then mv "$SFT_DIR" "$SFT_DIR.old-$(date +%Y%m%d-%H%M%S)"; echo "moved the earlier SFT checkpoints of '$TAG' aside"; fi
 $LAUNCH scripts.chat_sft $SEP --model-tag="$TAG" --mixture="$SFT_MIXTURE" \
     --device-batch-size=32 --val-every=-1
 echo "SFT done: $(date)"
