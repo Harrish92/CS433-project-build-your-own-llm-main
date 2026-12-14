@@ -20,3 +20,6 @@ export NANOCHAT_BASE_DIR="${NANOCHAT_BASE_DIR:-/scratch/$USER/nanochat}"
 export NPROC="${SLURM_GPUS_ON_NODE:-1}" SKIP_SETUP=1
 echo "host $(hostname) | GPUs $NPROC | commit $(git rev-parse --short HEAD) | $(date)"
 bash runs/experiment.sh
+# dry run of the package, exactly what the graders run (README section 9): must end with "OK, within budget"
+source .venv/bin/activate
+python -m scripts.evaluate --submission "${OUT:-submission}"
