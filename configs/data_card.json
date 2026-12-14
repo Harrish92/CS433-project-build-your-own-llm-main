@@ -1,0 +1,34 @@
+{
+  "team": "Harrishan Raveendran, Martin Zimmer, Marko Dorcic", 
+  "sources": [
+    {
+      "name": "code_max20k_dedup",
+      "how_used": "Pretraining, 20% of the mixture (about 734M of 3.67B tokens, about 2.6 passes over the trainable tokens). CodeParrot-clean, 10 shards. Filter my_filters:code_max_20k_dedup: drop Python files over 20,000 characters (the dataloader trains on at most ~1,024 tokens per document, so long files are mostly discarded anyway), then drop near-duplicates with MinHash LSH on word 5-grams (100 permutations, 10 bands x 10 rows: pairs at Jaccard 0.8 are caught with probability ~0.89). 135,841 of 477,028 files removed. Raw CodeParrot was the control arm of our ablations."
+    },
+    {
+      "name": "finemath_grade_school_xl",
+      "how_used": "Pretraining, 60% of the mixture (about 2.2B of 3.67B tokens, about one pass). FineMath, 56 shards. Filter my_filters:math_grade_school keeps pages with a grade-school level score > 0: elementary words (how many, in all, dollars, fractions, ...) plus twice the worked arithmetic like '12 + 7 = 19', minus advanced words (derivative, theorem, matrix, ...) and LaTeX, per 1,000 characters. It keeps 2,773,209 of 5,862,061 pages (47%); 59 pages removed by decontamination. Plain Python regular expressions, no model involved."
+    },
+    {
+      "name": "fineweb",
+      "how_used": "Pretraining, 20% of the mixture (about 734M of 3.67B tokens, less than one pass). FineWeb, 4 shards, unfiltered: it is required unchanged (the fixed tokenizer is trained on it) and profiling showed it already clean. 4,070 exact duplicates removed by the standard pipeline. A web-only model was the control arm of our ablations."
+    },
+    {
+      "name": "gsm8k",
+      "how_used": "SFT, weight 4 (each example seen 4 times), as in the baseline. GSM8K train split; the pipeline's 13-gram decontamination found no overlap with the validation suite."
+    },
+    {
+      "name": "mbpp",
+      "how_used": "SFT, weight 8, as in the baseline. MBPP; 5 examples removed by decontamination."
+    },
+    {
+      "name": "metamathqa_100k",
+      "how_used": "SFT, weight 1: all 100,000 kept examples (weight 0.5 averaged 26.3 over two runs, weight 1 averaged 29.2). MetaMathQA word problems with worked solutions, added for GSM8K-style problems. It helped only once SmolTalk was removed."
+    },
+    {
+      "name": "tinygsm_200k",
+      "how_used": "SFT, weight 1: 200,000 examples, about 10x the baseline's 21,000. TinyGSM word problems solved by a Python function, for python_math. Our largest SFT gain: +6.3 points on average over three pretrained models, and +4.7 over a control trained for as many steps on the baseline's data. Public dataset generated with GPT-3.5 by its authors; we only chose how many examples to use. 1 example removed by decontamination."
+    }
+  ],
+  "notes": "Only the data differs from the baseline: same d12 model, optimizer, training code, tokenizer and evaluation. All selection is rule-based Python (my_filters.py): no language model was used to select, score or generate data. Pretraining: 7,000 steps of 512 x 1,024 tokens on fineweb:0.20, finemath_grade_school_xl:0.60, code_max20k_dedup:0.20, chosen by ablations at 2,520 steps (web only 5.90, raw math and code 11.86, filtered math and code 13.09) and a mixture search. SFT: gsm8k:4, mbpp:8, tinygsm_200k:1, metamathqa_100k:1, without the baseline's SmolTalk general chat data, which lowered scores once TinyGSM was added (+3.6 points without it). All sources went through the standard pipeline: exact dedup and 13-gram decontamination against the validation suite. Total training compute: 96.7% of the budget. Validation score of the submitted model: <score> (baseline 8.87). SFT varies by 2 to 3 points between runs of the same recipe, so every SFT recipe we compared on the final model was run twice. Full results and per-experiment files: results/ and the project report."
+}
