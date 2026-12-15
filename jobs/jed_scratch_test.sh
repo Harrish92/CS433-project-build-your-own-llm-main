@@ -6,6 +6,7 @@
 # It checks that every step runs end to end without manual steps; the score of the tiny model means nothing.
 #
 #   sbatch jobs/jed_scratch_test.sh        # from the repository root, after git pull
+#   REUSE_DATA=1 sbatch jobs/jed_scratch_test.sh   # after a failed test: keep the data that it already built
 #   tail -f logs/jed-scratch-test-<jobid>.out
 # Success: the log ends with "all done" and "SCRATCH TEST PASSED".
 # =============================================================================
@@ -24,8 +25,14 @@ cd "$SLURM_SUBMIT_DIR"
 mkdir -p logs
 FRESH="/scratch/$USER/nc_fresh_test"
 OUT_DIR="/scratch/$USER/submission_scratch_test"
-[ ! -e "$FRESH" ] || { echo "$FRESH already exists: remove it first, the test needs an empty base dir"; exit 1; }
-echo "host $(hostname) | commit $(git rev-parse --short HEAD) | fresh base dir $FRESH | $(date)"
+# REUSE_DATA=1 continues after a failed test: the runner still runs every step, but skips the data sources already built
+REUSE_DATA="${REUSE_DATA:-}"
+[ -n "$REUSE_DATA" ] || [ ! -e "$FRESH" ] || { echo "$FRESH already exists: remove it first, the test needs an empty base dir (or set REUSE_DATA=1)"; exit 1; }
+# CPU only: torch.compile needs setuptools there, which the environment does not have, so turn it off; and use all the
+# cores (the runner sets OMP_NUM_THREADS=1, which is right on a GPU; MKL_NUM_THREADS takes precedence over it)
+export TORCHDYNAMO_DISABLE=1
+export MKL_NUM_THREADS="$SLURM_CPUS_PER_TASK"
+echo "host $(hostname) | commit $(git rev-parse --short HEAD) | base dir $FRESH (reuse data: ${REUSE_DATA:-no}) | $(date)"
 
 # the full recipe, except the model size and training lengths (runs/experiment.sh allows these overrides for tests)
 NANOCHAT_BASE_DIR="$FRESH" NPROC=1 DEPTH=4 NUM_ITERATIONS=20 SAVE_EVERY=10 TAG=scratchtest OUT="$OUT_DIR" \
