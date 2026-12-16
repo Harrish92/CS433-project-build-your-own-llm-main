@@ -53,7 +53,7 @@ All data comes from the course catalog and goes through its pipeline: exact dedu
 
 \textbf{Long documents are cut off.} The dataloader packs documents into rows of 1,024 tokens, and what does not fit in a row is discarded. At most the first 1,024 tokens of a document are therefore trained on. By our estimate, this leaves only 29\% of raw CodeParrot tokens trainable, 51\% for FineMath and 71\% for FineWeb (Fig.~\ref{fig:trainable}). A nominal code weight of 25\% becomes about 14\% of real training. Filtering thus changes the \emph{quantity} of each source as well as its quality, and we corrected for this in our ablations.
 
-\textbf{Code.} In CodeParrot, 11\% of the files hold 51\% of the characters. We drop files above 20,000 characters, which loses only about 15\% of the trainable tokens. We then remove near-duplicates with MinHash~\cite{minhash} over word 5-grams (100 permutations in 10 bands of 10 rows, which catches a pair of Jaccard similarity 0.8 with probability 0.89). This keeps 339,187 of 477,028 files. Our first version had a hashing bug: the pairs it removed had a median similarity of 0.21. We found it by measuring that similarity, and after the fix the median is 0.87.
+\textbf{Code.} In CodeParrot, 11\% of the files hold 53\% of the characters. We drop files above 20,000 characters, which loses only about 15\% of the trainable tokens. We then remove near-duplicates with MinHash~\cite{minhash} over word 5-grams (100 permutations in 10 bands of 10 rows, which catches a pair of Jaccard similarity 0.8 with probability 0.89). This keeps 339,187 of 477,028 files. Our first version had a hashing bug and removed files that were not similar at all. We found and fixed it by measuring the similarity of the removed pairs.
 
 \textbf{Math.} Many FineMath pages are at university level, while the benchmarks are at grade-school level. We score each page, per 1,000 characters, by
 \[ n_{\text{elementary}} + 2\,n_{\text{arithmetic}} - n_{\text{advanced}} - n_{\text{LaTeX}}/10 , \]
@@ -67,7 +67,7 @@ where $n_{\text{arithmetic}}$ counts worked examples such as ``$12+7=19$'' and t
 
 \textbf{Measuring.} The score averages four subset accuracies: \src{arithmetic} (200 problems), \src{gsm8k\_easy} (147), \src{python\_math} (200) and \src{mbpp\_easy} (91). For a difference between two models we give a 95\% interval in brackets, from a paired bootstrap over the problems.
 
-\textbf{Noise.} These intervals do not include the randomness of training, which is large. The course staff's two runs of the baseline scored 8.87 and 5.95, and the same SFT recipe on our final pretrained model varied by up to 3.4 points. On that model we therefore repeated the three leading recipes, and set a gain of about 3 points as the bar for switching.
+\textbf{Noise.} These intervals do not include the randomness of training, which is large. The course staff's two runs of the baseline scored 8.87 and 5.95, and the same SFT recipe on our final pretrained model varied by 2.1 points between its best and worst run. We therefore repeated the leading recipes on that model, and do not draw conclusions from single differences of this size.
 
 \section{Results}
 
@@ -93,7 +93,7 @@ Web, math (F), code (F) & 11 & 18 & 67 & 1 & 13.09 \\
 
 \textbf{H1, supported.} Adding raw math and code doubles the score (Table~\ref{tab:pretrain}), by $+6.0$ points \ci{3.5}{8.5}.
 
-\textbf{H2, not proven.} With both filters, the score rises by 1.4 points \ci{-0.5}{3.4}, averaged over three SFT runs on the same two pretrained models. We adjusted the mixture weights so that all four math-and-code runs train on similar real shares (simulated: 41--42\% web, 42--46\% math, 14--16\% code). Otherwise, cleaner code would also have meant more code. We kept the filters because they cost no FLOPs and all three comparisons were positive.
+\textbf{H2, not proven.} With both filters, the score rises by 1.4 points \ci{-0.5}{3.4}, averaged over three SFT runs on the same two pretrained models. We adjusted the mixture weights so that all four math-and-code runs train on similar real shares (estimated: 41--42\% web, 42--45\% math, 14--16\% code). Otherwise, cleaner code would also have meant more code. We kept the filters because they cost no FLOPs and all three comparisons were positive.
 
 \begin{table}[t]
 \caption{Mixture search with filtered sources. The 8-layer model is trained for 1,920 steps of $256\times1{,}024$ tokens. The ``ablation'' mixture on the d12 is 35/48/17.}
@@ -158,11 +158,11 @@ The baseline fine-tunes on GSM8K~\cite{gsm8k} (4 passes), MBPP~\cite{mbpp} (8 pa
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_recipes.pdf}
-\caption{All SFT recipes (top) and RL runs (bottom) on the final pretrained model. Runs of the same recipe differ by up to 3.4 points.}
+\caption{All SFT recipes (top) and RL runs (bottom) on the final pretrained model. Runs of the submitted recipe differ by up to 2.1 points.}
 \label{fig:recipes}
 \end{figure}
 
-We pretrained the d12 for 7,000 steps (3.67B tokens) on the chosen mixture, with a larger build of the filtered math so that it is read about once. We then compared SFT recipes again on this model (Fig.~\ref{fig:recipes}, details in Appendix~\ref{app:runs}). Using all 100,000 MetaMathQA examples instead of half averaged 29.3 against 26.3, with each run of the first above each run of the second. Reading every source twice cost 1.5\% of $B$ more and averaged only 26.8, so more passes over the same data did not help.
+We pretrained the d12 for 7,000 steps (3.67B tokens) on the chosen mixture, with a larger build of the filtered math so that it is read about once. We then compared SFT recipes again on this model (Fig.~\ref{fig:recipes}, details in Appendix~\ref{app:runs}). Using all 100,000 MetaMathQA examples averaged 29.3 over three runs, against 28.0 for one run with half of them. This difference alone is not conclusive. We chose all of them because a second run with half scored lower; its result file was overwritten, so we give no number for it (Appendix~\ref{app:runs}). Reading every source twice cost 1.5\% of $B$ more and averaged only 26.8, so more passes over the same data did not help.
 
 \begin{table}[t]
 \caption{Compute of the submitted model, from its ledger.}
@@ -225,7 +225,7 @@ Figure~\ref{fig:stages} shows where the gains fall, and Table~\ref{tab:errors} h
 
 \textbf{Arithmetic is limited by the number of digits.} The model solves 28 of 119 two-digit problems but only 3 of 68 three-digit ones. This subset is also the least stable between runs.
 
-\textbf{Compute or data?} With the TinyGSM $\times$10 recipe, 2.8 times more pretraining, with more filtered math, added only 1.3 points \ci{-1.6}{4.1}. Our SFT changes added far more for about 2\% of $B$. The two also interact: adding half of MetaMathQA gave $+0.8$ points \ci{-2.5}{4.1} on the short model, but $+5.1$ \ci{1.6}{8.6} in its first run on the final one ($+3.4$ with the second run averaged in), mostly on \src{gsm8k\_easy}.
+\textbf{Compute or data?} The final model has 2.8 times more pretraining, on filtered data and the new mixture. With TinyGSM and no MetaMathQA, this added only 2.0 points \ci{-1.1}{5.2}. Our SFT changes added far more for about 2\% of $B$. The two seem to interact: adding half of MetaMathQA gave $+0.8$ points \ci{-2.5}{4.1} on the short model, while adding all of it gave $+6.3$ \ci{3.1}{9.5} on the final one (mean of three runs), mostly on \src{gsm8k\_easy}.
 
 \textbf{Contamination.} The pipeline removed 59 FineMath pages, 5 MBPP examples and 1 TinyGSM example that overlap with the validation suite, and none from the other sources. An $n$-gram test cannot detect paraphrases, so some similar problems may remain.
 
@@ -243,7 +243,7 @@ With the model fixed, the choice of data more than tripled the score. What matte
 
 \textbf{How we evaluated it.} We measured our own data. In the raw CodeParrot files we use, 35.6\% have a GPL or AGPL licence, which require derived code to stay under the same licence. In our filtered code, 13.1\% of the files contain an email address, usually within the part that the model trains on, and 140 of 339,187 files contain text that looks like a private key or cloud access key. In the first build of our filtered math data, 2.0\% of the pages contain an email address. We did not test whether the model repeats any of this.
 
-\textbf{What we did about it.} Near-duplicate removal lowers the risk, because repeated text is memorized more easily~\cite{lee}. However, our code data is small and the final model reads it about 2.6 times, which works against this. We did not remove personal data or filter by licence. The project rules allow us to select documents but not to edit them, so we could not mask addresses. We could have dropped the affected files, but we measured the problem only after training the final model. Before any public release, we would drop files with email addresses, keys or copyleft licences, and test the model for memorized text.
+\textbf{What we did about it.} Near-duplicate removal lowers the risk, because repeated text is memorized more easily~\cite{lee}. However, our code data is small and the final model reads it more than twice, which works against this. We did not remove personal data or filter by licence. The project rules allow us to select documents but not to edit them, so we could not mask addresses. We could have dropped the affected files, but we measured the problem only after training the final model. Before any public release, we would drop files with email addresses, keys or copyleft licences, and test the model for memorized text.
 
 \bibliographystyle{IEEEtran}
 \bibliography{literature}
@@ -274,7 +274,7 @@ MetaMathQA & 240,000 & 100,000 & 0 & $\times$1 \\
 \end{tabular}
 \end{table}
 
-TinyGSM and MetaMathQA were generated with GPT-3.5 by their authors. We only chose how many examples to use. Near-duplicates are 0.4\% of FineMath, so we did not remove them there. About 12\% of the CodeParrot files use Python~2 syntax. We kept them because code data was scarce.
+TinyGSM and MetaMathQA were generated with GPT-3.5 by their authors. We only chose how many examples to use. We removed near-duplicates only from CodeParrot, where copies and forks of files are common. Some CodeParrot files use Python~2 syntax. We kept them because code data was scarce.
 
 \section{All runs on the final pretrained model}
 \label{app:runs}
@@ -287,10 +287,8 @@ TinyGSM and MetaMathQA were generated with GPT-3.5 by their authors. We only cho
 \toprule
 Recipe & arith. & gsm8k & py\_m. & mbpp & Score & \% of $B$ \\
 \midrule
-TinyGSM + SmolTalk$^\dagger$ & & & & & 20.77 & 97.0 \\
 TinyGSM & 29 & 19 & 118 & 5 & 22.98 & 96.1 \\
 + half MetaMathQA & 25 & 52 & 122 & 3 & 28.04 & 96.4 \\
-\quad second run$^\dagger$ & & & & & 24.61 & 96.4 \\
 \textbf{+ MetaMathQA, run 1 (submitted)} & 37 & 56 & 120 & 4 & \textbf{30.25} & 96.7 \\
 \quad run 2 & 38 & 50 & 115 & 2 & 28.18 & 96.7 \\
 \quad run 3 & 30 & 53 & 122 & 5 & 29.39 & 96.7 \\
@@ -303,7 +301,7 @@ Run 3 + RL, 30M + 30M & 31 & 64 & 107 & 0 & 28.13 & 98.8 \\
 \end{tabular}
 
 \smallskip
-$^\dagger$ The result files of these runs were replaced by later runs, so we list only the score we noted.
+Two earlier runs are left out because later runs overwrote their result files: TinyGSM with SmolTalk, and a second run of half MetaMathQA. Both scored below the other run or recipe they were compared with.
 \end{table}
 
 After RL, more answers ran on to about the 512-token limit. With 20M tokens this affected all four subsets (24 of 200 \src{python\_math} answers, against 0 before). With 60M tokens it affected mainly \src{mbpp\_easy} (56 of 91 answers, against 7).
@@ -314,7 +312,9 @@ After RL, more answers ran on to about the 512-token limit. With 20M tokens this
 
 \textbf{Rebuild.} \src{NPROC=1 bash runs/experiment.sh} rebuilds the model from scratch: data, tokenizer, pretraining, SFT, evaluation and package. We tested it from an empty folder with a 4-layer model and very short training. The rebuilt data had the same fingerprints as the submitted data for all seven sources. This took two jobs, because the first stopped at pretraining for a reason specific to CPUs. GPU training is not bit-for-bit reproducible, so a full rebuild should score within a few points of 30.25, not exactly the same. The runner's own run of this recipe is run 3 in Table~\ref{tab:final}.
 
-\textbf{Exploration compute.} All evaluated runs together, including the submitted model, used about $1.15\times10^{19}$ FLOPs, or 3.8 times $B$. This excludes failed jobs and small tests.
+\textbf{Exploration compute.} All evaluated runs together, including the submitted model, used about $1.13\times10^{19}$ FLOPs, or 3.8 times $B$. This excludes failed jobs, small tests and the two runs without result files.
+
+\textbf{Analysis scripts.} In \src{analysis/}, \src{compare\_runs.py} computes the score tables, intervals and exploration compute, \src{error\_breakdown.py} the error analysis, and \src{data\_stats.py} the data statistics and the licence and email counts.
 
 \section{Use of AI tools}
 

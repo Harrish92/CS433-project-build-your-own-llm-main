@@ -50,7 +50,7 @@ python -m scripts.evaluate --submission submission/       # score and budget of 
 | [`configs/mixtures/`](configs/mixtures) `abl_*.json` | the mixtures of the pretraining ablations |
 | [`configs/data_card.json`](configs/data_card.json) | our data card notes: how each source was used |
 | [`jobs/`](jobs) | Slurm jobs for the EPFL clusters (see below) |
-| [`analysis/`](analysis) | comparison of runs with confidence intervals, FineWeb profiling |
+| [`analysis/`](analysis) | the analyses of the report: run comparison with confidence intervals, error breakdown, data statistics, FineWeb profiling |
 | `results/` | scores and answers of our evaluated runs |
 | [`report/`](report) | the report, its figures and the script that draws them |
 
@@ -69,7 +69,9 @@ The jobs use our cluster account and partitions; adapt the `#SBATCH` lines to ru
 | Final model | `sbatch jobs/kuma_final.sh` |
 | RL test | `bash jobs/kuma_rl.sh prepare`, then `sbatch jobs/kuma_rl.sh small` |
 | From-scratch test of the runner (CPU, tiny model) | `sbatch jobs/jed_scratch_test.sh` |
-| Compare runs | `python -m analysis.compare_runs final:abl_raw` |
+| Compare runs: all scores, or a difference with its interval | `python -m analysis.compare_runs`, `python -m analysis.compare_runs final:abl_raw` |
+| Error analysis | `python -m analysis.error_breakdown` |
+| Data statistics, licences and emails (needs the built data) | `python -m analysis.data_stats` |
 
 The SFT sources in `configs/data/sft.json` are built with
 `python -m scripts.prepare_data --config configs/data/sft.json`.

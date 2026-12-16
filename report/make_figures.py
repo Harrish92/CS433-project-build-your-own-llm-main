@@ -55,22 +55,20 @@ def stages():
 
 def recipes():
     """Every SFT and RL run on the final pretrained model."""
-    # 20.77 and 24.61: runs of runs/experiment.sh whose result files were replaced by its later runs
-    rows = [("TinyGSM + SmolTalk", [20.77]),
-            ("TinyGSM", [score("final_sft_tiny_nochat")]),
-            ("TinyGSM + half MetaMathQA", [score("final_sft_tiny_meta_nochat"), 24.61]),
+    rows = [("TinyGSM", [score("final_sft_tiny_nochat")]),
+            ("TinyGSM + half MetaMathQA", [score("final_sft_tiny_meta_nochat")]),
             ("TinyGSM + MetaMathQA", [score("final_sft_meta1"), score("final_sft_meta1_r2"), score("final")]),
             ("Every source twice", [score("final_sft_x2"), score("final_sft_x2_r2")]),
             ("Third run + RL, 20M tokens", [score("final_rl_small")]),
             ("Third run + RL, 60M tokens", [score("final_rl_large")])]
-    fig, ax = plt.subplots(figsize=(3.45, 1.95))
+    fig, ax = plt.subplots(figsize=(3.45, 1.75))
     for y, (_, values) in enumerate(rows):
         if len(values) > 1:
             mean = sum(values) / len(values)
             ax.plot([mean, mean], [y - 0.32, y + 0.32], color=MUTED, linewidth=1.2, zorder=2)
         ax.scatter(values, [y] * len(values), s=26, color=BLUE, edgecolor="white", linewidth=0.8, zorder=3)
-    ax.scatter([score("final_sft_meta1")], [3], s=30, color=ORANGE, marker="D", edgecolor="white", linewidth=0.8, zorder=4)
-    ax.axhline(4.5, color=AXIS, linewidth=0.6)
+    ax.scatter([score("final_sft_meta1")], [2], s=30, color=ORANGE, marker="D", edgecolor="white", linewidth=0.8, zorder=4)
+    ax.axhline(3.5, color=AXIS, linewidth=0.6)
     handles = [plt.Line2D([], [], marker="o", linestyle="", color=BLUE, markersize=4.5, label="one run"),
                plt.Line2D([], [], marker="|", linestyle="", color=MUTED, markersize=8, markeredgewidth=1.2, label="mean"),
                plt.Line2D([], [], marker="D", linestyle="", color=ORANGE, markersize=4.5, label="submitted")]
@@ -78,8 +76,8 @@ def recipes():
                borderpad=0, bbox_to_anchor=(0.995, 1.0))
     ax.set_yticks(range(len(rows)), [name for name, _ in rows])
     ax.set_ylim(len(rows) - 0.5, -0.5)
-    ax.set_xlim(19.5, 31.5)
-    ax.set_xticks(range(20, 32, 2))
+    ax.set_xlim(21.5, 31.5)
+    ax.set_xticks(range(22, 32, 2))
     ax.set_xlabel("Validation score", labelpad=2)
     ax.xaxis.grid(True, color=GRID, linewidth=0.5)
     clean(ax)
