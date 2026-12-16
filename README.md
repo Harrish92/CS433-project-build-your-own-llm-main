@@ -23,6 +23,19 @@ The method, ablations and analysis are in the report: [`report/report.pdf`](repo
 The filters are plain Python rules, without any model: grade-school level for FineMath, file size and near-duplicates
 (MinHash) for CodeParrot.
 
+### The submitted model
+
+The package (checkpoint, tokenizer, data card, data manifest and runner) is too large for the repository. It is attached
+to the GitHub release [`final`](https://github.com/Harrish92/CS433-project-build-your-own-llm-main/releases/tag/final):
+
+```bash
+# from the root of the repository
+wget https://github.com/Harrish92/CS433-project-build-your-own-llm-main/releases/download/final/submission_final.tar.gz
+sha256sum submission_final.tar.gz   # 014a46867e1e16c38f430e548818095ca4be2eb78a0b5fbd3d6a34634c2df09e
+tar -xzf submission_final.tar.gz    # creates submission/
+python -m scripts.evaluate --submission submission/
+```
+
 ### Reproduce our model
 
 [`runs/experiment.sh`](runs/experiment.sh) rebuilds everything from scratch: environment, data, tokenizer, pretraining,
