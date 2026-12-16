@@ -1,4 +1,86 @@
-# CS-433 Project 2, Option A: Compute-Limited LLM Training for Math & Code
+# Choosing What a Small Model Reads: Data Selection for Math and Code
+
+CS-433 Project 2, Option A (compute-limited LLM training). Team: Harrishan Raveendran, Martin Zimmer, Marko Dorcic.
+
+We train a 12-layer, 110M-parameter language model from scratch within 3·10¹⁸ FLOPs. We change only the **training
+data** and the **training length**; the model, optimizer, training code, tokenizer and evaluation are the baseline's.
+
+| Validation score | arithmetic | gsm8k_easy | python_math | mbpp_easy | **Final** | Budget used |
+|---|---|---|---|---|---|---|
+| Baseline (course) | 2.0 | 7.5 | 26.0 | 0.0 | 8.87 | 35.2% |
+| **Our submission** | 18.5 | 38.1 | 60.0 | 4.4 | **30.25** | 96.7% |
+
+The method, ablations and analysis are in the report: [`report/report.pdf`](report/report.pdf).
+
+### The recipe
+
+| Stage | Data | Compute |
+|---|---|---|
+| Pretraining, 7,000 steps | 20% FineWeb, 60% filtered FineMath, 20% filtered CodeParrot | 2.840·10¹⁸ FLOPs (94.67%) |
+| SFT, 151 steps | GSM8K ×4, MBPP ×8, TinyGSM (200K examples), MetaMathQA (100K examples) | 6.13·10¹⁶ FLOPs (2.04%) |
+| RL | not used (two runs gave no gain) | 0 |
+
+The filters are plain Python rules, without any model: grade-school level for FineMath, file size and near-duplicates
+(MinHash) for CodeParrot.
+
+### Reproduce our model
+
+[`runs/experiment.sh`](runs/experiment.sh) rebuilds everything from scratch: environment, data, tokenizer, pretraining,
+SFT, evaluation and the package in `submission/`.
+
+```bash
+export NANOCHAT_BASE_DIR=/path/to/a/large/disk/nanochat   # data and checkpoints; default: ~/.cache/nanochat
+bash runs/experiment.sh                                   # 1 GPU
+NPROC=4 bash runs/experiment.sh                           # 4 GPUs on one node, same FLOPs
+python -m scripts.evaluate --submission submission/       # score and budget of the package (in .venv)
+```
+
+- **Needs:** Linux, internet access for the data, and an NVIDIA GPU. We trained on an L40S (48 GB).
+- **Time:** about 7.5 h on one L40S, plus several hours to build the data on CPU.
+- **Result:** GPU training is not bit-for-bit reproducible. Three SFT runs of this recipe on the same pretrained model
+  scored 30.25 (submitted), 28.18 and 29.39. The data is reproducible: a rebuild from an empty folder gave the same fingerprints.
+
+### What we added
+
+| Path | What it is |
+|---|---|
+| [`runs/experiment.sh`](runs/experiment.sh) | the experiment runner: the full recipe of the submitted model |
+| [`my_filters.py`](my_filters.py), [`my_filters_sft.py`](my_filters_sft.py) | our data filters |
+| [`configs/data/ours.json`](configs/data/ours.json), [`configs/data/sft.json`](configs/data/sft.json) | the data sources we built |
+| [`configs/mixtures/`](configs/mixtures) `abl_*.json` | the mixtures of the pretraining ablations |
+| [`configs/data_card.json`](configs/data_card.json) | our data card notes: how each source was used |
+| [`jobs/`](jobs) | Slurm jobs for the EPFL clusters (see below) |
+| [`analysis/`](analysis) | comparison of runs with confidence intervals, FineWeb profiling |
+| `results/` | scores and answers of our evaluated runs |
+| [`report/`](report) | the report, its figures and the script that draws them |
+
+We did not modify any file in `nanochat/`, `scripts/`, `tasks/`, `solvers/` or `data/`.
+
+### Our experiments
+
+The jobs use our cluster account and partitions; adapt the `#SBATCH` lines to run them elsewhere.
+
+| Experiment | Command |
+|---|---|
+| Build all data sources (CPU) | `sbatch jobs/jed_data.sh` |
+| Pretraining ablations | `bash jobs/kuma_ablations.sh raw code math both` |
+| Mixture search, 8 layers | `bash jobs/kuma_mixture_search.sh` |
+| SFT mixtures | `BASE=abl_raw sbatch jobs/kuma_sft.sh base tinygsm tiny_nochat` |
+| Final model | `sbatch jobs/kuma_final.sh` |
+| RL test | `bash jobs/kuma_rl.sh prepare`, then `sbatch jobs/kuma_rl.sh small` |
+| From-scratch test of the runner (CPU, tiny model) | `sbatch jobs/jed_scratch_test.sh` |
+| Compare runs | `python -m analysis.compare_runs final:abl_raw` |
+
+The SFT sources in `configs/data/sft.json` are built with
+`python -m scripts.prepare_data --config configs/data/sft.json`.
+
+---
+
+# Starter kit documentation
+
+*The rest of this README is the course's documentation of the code that we built on.*
+
+## CS-433 Project 2, Option A: Compute-Limited LLM Training for Math & Code
 
 You get a fixed compute budget, counted in FLOPs, and an empty model. With that budget you train a small
 language model **from scratch**, to score as high as possible on a **hidden** suite of grade-school math and basic
