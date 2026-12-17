@@ -25,15 +25,22 @@ The filters are plain Python rules, without any model: grade-school level for Fi
 
 ### The submitted model
 
-The package (checkpoint, tokenizer, data card, data manifest and runner) is too large for the repository. It is attached
-to the GitHub release [`final`](https://github.com/Harrish92/CS433-project-build-your-own-llm-main/releases/tag/final):
+The package is in [`submission/`](submission): checkpoint, tokenizer, data card, data manifest and runner. The checkpoint
+(793 MB) is stored with [Git LFS](https://git-lfs.com), so install Git LFS before cloning, or run this in an existing clone:
 
 ```bash
-# from the root of the repository
+git lfs install && git lfs pull
+python -m scripts.evaluate --submission submission/
+```
+
+Without Git LFS, `submission/policy/model_000151.pt` is only a small text file. The same package can then be downloaded
+from the GitHub release [`final`](https://github.com/Harrish92/CS433-project-build-your-own-llm-main/releases/tag/final):
+
+```bash
+# from the root of the repository; replaces submission/
 wget https://github.com/Harrish92/CS433-project-build-your-own-llm-main/releases/download/final/submission_final.tar.gz
 sha256sum submission_final.tar.gz   # 014a46867e1e16c38f430e548818095ca4be2eb78a0b5fbd3d6a34634c2df09e
-tar -xzf submission_final.tar.gz    # creates submission/
-python -m scripts.evaluate --submission submission/
+tar -xzf submission_final.tar.gz
 ```
 
 ### Reproduce our model
