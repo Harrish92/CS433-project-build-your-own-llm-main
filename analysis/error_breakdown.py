@@ -13,7 +13,7 @@ from collections import Counter
 from nanochat.execution import execute_code
 from tasks.eval_suite import build_program, extract_program, load_suite
 
-REPORT_RUNS = ["abl_web", "abl_raw", "final_sft_meta1", "final", "final_rl_small", "final_rl_large"]
+REPORT_RUNS = ["abl_web", "abl_raw", "abl_raw_sft_base", "abl_raw_sft_nochat", "final_sft_meta1", "final", "final_rl_small", "final_rl_large"]
 LONG_ANSWER = 500   # tokens, prompt included
 
 
